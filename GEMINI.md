@@ -69,8 +69,10 @@ src/almacen/
     └── outbound/    # persistencia (SQLAlchemy), llm, sage (futuro)
 tests/               # Tests replicando la estructura de src/almacen/
 docs/
-├── specs/           # Especificaciones SDD previas a cada módulo
-└── adr/             # Architecture Decision Records
+├── specs/               # Especificaciones SDD previas a cada módulo
+├── adr/                 # Architecture Decision Records
+├── diario/              # Diario de aprendizaje por sesión (`sesion-NN.md`)
+└── formacion-python/    # Guías progresivas de Python puro por bloque temático/dificultad
 ```
 
 ### Reglas arquitectónicas inviolables
@@ -85,6 +87,9 @@ docs/
 4. **Tests en verde siempre:** ningún cambio se da por terminado sin `pytest` y `ruff` en verde.
 5. **ADRs:** en `docs/adr/NNNN-titulo.md`. Los redacta el desarrollador a partir de la plantilla y el asistente los revisa.
 6. **SDD (Specs primero):** cada módulo empieza con su spec en `docs/specs/`.
-7. **Cierre de sesión:** al terminar cada sesión, hacer 3-5 preguntas de repaso para que el desarrollador explique lo construido con sus propias palabras y generar un diario de aprendizaje en `docs/diario/sesion-NN.md` (explicado detalladamente para perfil junior: lecciones aprendidas, comandos, sintaxis Python con equivalentes en Java y una sección de **avance de sintaxis y conceptos clave para la siguiente sesión**).
+7. **Cierre de sesión y formación continua:** al terminar cada sesión:
+   - Hacer 3-5 preguntas de repaso para que el desarrollador explique lo construido con sus propias palabras.
+   - Generar un diario de aprendizaje en `docs/diario/sesion-NN.md` (explicado detalladamente para perfil junior: lecciones aprendidas, comandos, sintaxis Python con equivalentes en Java y una sección de **avance de sintaxis y conceptos clave para la siguiente sesión**).
+   - Cuando una fase introduzca un bloque importante nuevo de Python, crear una guía temática completa en `docs/formacion-python/NN-tema.md` (agrupada por nivel/bloque relevante —no micro-archivos por cada concepto suelto— con explicaciones detalladas, paralelos con Java, trampas típicas y mini-ejercicios prácticos).
 8. **Seguridad:** nunca secretos en el código. Todo en `.env` (ignorado en `.gitignore`) documentado en `.env.example`. En el futuro, cualquier acción del agente que modifique stock real requerirá confirmación humana.
 9. **Sin suposiciones de negocio:** no inventar datos reales ni comportamiento de sistemas externos.
