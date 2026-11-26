@@ -104,12 +104,47 @@ if isinstance(valor, bool) or not isinstance(valor, int) or valor < 0:
     raise ArticuloInvalidoError("...")
 ```
 
-### 6. Helpers: función de módulo vs `@staticmethod` vs `self`
-- Si defines un `def helper(...)` **dentro** de una `class` sin `@staticmethod` y lo llamas con `self.helper(a, b)`, Python le pasa `self` automáticamente como 1.er argumento (`TypeError: takes 2 positional arguments but 3 were given`).
-- Si el helper **no usa `self`**, tienes dos opciones limpias:
-  - **Función de módulo** (fuera de la clase, con `_` delante por convención de "privado"): la forma más idiomática en Python.
-  - **`@staticmethod`** dentro de la clase (equivalente a `private static` en Java).
-- **f-strings:** `f"El {nombre_campo} debe ser >= 0"` (equivalente moderno a `String.format(...)`).
+### 6. Helpers: función de módulo vs `@staticmethod` vs `self` (explicado paso a paso)
+
+Cuando vienes de Java, estás acostumbrado a que **todo viva dentro de una `class`** y a que `this` sea implícito. En Python funciona distinto y conviene tener clarísimas las **3 opciones**:
+
+#### Opción A — Método de instancia (con `self`) → equivalente a un método normal en Java
+```python
+class Articulo:
+    def esta_bajo_minimo(self, stock_actual: int) -> bool:
+        return stock_actual <= self.stock_minimo
+```
+- Aquí **necesitamos `self`** porque leemos un atributo del objeto (`self.stock_minimo`).
+- Cuando escribes `placa.esta_bajo_minimo(5)`, Python lo traduce por debajo a:
+  `Articulo.esta_bajo_minimo(placa, 5)` → `placa` se inyecta automáticamente en el primer parámetro (`self`) y `5` en `stock_actual`.
+- **¿Por qué nos dio `TypeError: takes 2 positional arguments but 3 were given`?**
+  Porque escribimos `def _validar(valor, nombre)` dentro de la clase (sin `self` y sin `@staticmethod`) y lo llamamos con `self._validar(10, "stock")`. Python inyectó `self` como primer argumento → le envió **3 argumentos** `(self, 10, "stock")` a una función que solo declaraba **2**.
+
+#### Opción B — `@staticmethod` dentro de la clase → equivalente a `private static` en Java
+```python
+class Articulo:
+    @staticmethod
+    def _validar_entero_no_negativo(valor: int, nombre_campo: str) -> None:
+        if isinstance(valor, bool) or not isinstance(valor, int) or valor < 0:
+            raise ArticuloInvalidoError(f"El {nombre_campo} debe ser un entero mayor o igual a 0.")
+```
+- El decorador `@staticmethod` le dice a Python: *"No inyectes `self` automáticamente cuando llamen a este método"*.
+- Úsalo cuando el helper **no usa `self`**, pero quieres tenerlo agrupado visualmente dentro de la clase.
+
+#### Opción C — Función a nivel de módulo (fuera de la clase) → la forma más idiomática en Python
+```python
+# Sin indentación: vive directamente en el archivo articulo.py, fuera de `class Articulo`
+def _validar_entero_no_negativo(valor: int, nombre_campo: str) -> None:
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor < 0:
+        raise ArticuloInvalidoError(f"El {nombre_campo} debe ser un entero mayor o igual a 0.")
+```
+- En Python no hace falta meterlo todo en clases: cada archivo `.py` ya es un **módulo**.
+- El guion bajo inicial (`_`) es la convención de Python para indicar **"privado de este módulo"** (Python no tiene palabra clave `private`).
+- Al estar fuera de la clase, se llama sin `self.`: `_validar_entero_no_negativo(self.stock_minimo, "stock mínimo")`.
+- **Regla práctica rápida:**
+  - ¿Usa `self.algo`? → **Método de instancia (`self`)**.
+  - ¿NO usa `self`? → **Función de módulo `_mi_helper(...)`** (o `@staticmethod` si prefieres dejarlo dentro de la clase; nunca ambos duplicados).
+- **f-strings:** `f"El {nombre_campo} debe ser >= 0"` (equivalente moderno a `String.format(...)` en Java).
 
 ### 7. Decoradores (`@app.get(...)`, `@pytest.mark.parametrize(...)`)
 Empiezan por `@` y envuelven una función o clase para añadirle comportamiento, muy parecido a las anotaciones (`@GetMapping`, `@ParameterizedTest`) de Java.
@@ -133,3 +168,67 @@ def test_rechaza_codigo_vacio(codigo_invalido: str) -> None: ...
 - **1 sesión = 1 conversación nueva** para evitar saturar la ventana de contexto del modelo.
 - La memoria del proyecto vive en el **repositorio** (`GEMINI.md`, `docs/specs/`, `docs/adr/`, `docs/diario/`), nunca solo en el chat.
 - Si una sesión se alarga mucho, usar `/compact` para resumir el historial y liberar contexto.
+
+---
+
+## 7. Avance para la Sesión 2 (qué conviene conocer antes de empezar)
+
+En la **Sesión 2** construiremos el modelo de datos completo del almacén (artículos, ubicaciones, obras y movimientos) con **SQLAlchemy + Alembic + PostgreSQL en Docker**. Esta es la sintaxis y los conceptos nuevos de Python que te vas a encontrar:
+
+### 1. `StrEnum` (equivalente a `enum` en Java)
+Para conjuntos cerrados de valores (por ejemplo, tipos de movimiento: entrada, salida, traspaso):
+```python
+from enum import StrEnum
+
+
+class TipoMovimiento(StrEnum):
+    ENTRADA = "entrada"
+    SALIDA = "salida"
+    TRASPASO = "traspaso"
+```
+Heredar de `StrEnum` (disponible desde Python 3.11) hace que cada valor sea a la vez un `Enum` seguro y un `str` normal (muy cómodo para JSON y base de datos).
+
+### 2. Fechas con zona horaria (`datetime.now(UTC)`) y `field(default_factory=...)`
+Equivalente a `Instant.now()` en Java. En Python 3.12 siempre guardamos fechas en UTC:
+```python
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+
+@dataclass
+class Movimiento:
+    cantidad: int
+    fecha: datetime = field(default_factory=lambda: datetime.now(UTC))
+```
+> **Trampa clásica de Python:** nunca escribas `fecha: datetime = datetime.now(UTC)` directamente como valor por defecto en una dataclass, porque se calcularía **una sola vez al importar el archivo** y todos los movimientos tendrían la misma fecha. Con `field(default_factory=...)` le pasas una función que se ejecuta cada vez que creas un objeto nuevo.
+
+### 3. `typing.Protocol` para los puertos (equivalente a `interface` en Java)
+En `src/almacen/ports/` definiremos interfaces así:
+```python
+from typing import Protocol
+
+
+class RepositorioArticulos(Protocol):
+    def guardar(self, articulo: Articulo) -> None: ...
+    def buscar_por_codigo(self, codigo: str) -> Articulo | None: ...
+```
+- `Articulo | None` significa "devuelve un `Articulo` o `None`" (como `Optional<Articulo>` en Java).
+- `...` (*Ellipsis*) es la forma idiomática en Python de escribir un cuerpo vacío en interfaces/Protocols.
+- A diferencia de Java, la clase que implementa el puerto **no necesita escribir `implements RepositorioArticulos`**: si tiene los mismos métodos con firmas compatibles, Python y los comprobadores de tipos la aceptan automáticamente (*tipado estructural*).
+
+### 4. Context managers: `with ... as ...:` (equivalente a `try-with-resources` en Java)
+Ya viste `with pytest.raises(...)`. En base de datos lo usaremos para abrir y cerrar sesiones automáticamente aunque haya un error:
+```python
+with Session(engine) as session:
+    # operaciones con PostgreSQL
+    session.commit()
+# Al salir del bloque `with`, la conexión se cierra sola
+```
+
+### 5. SQLAlchemy 2.0 + Alembic vs JPA + Flyway
+- **SQLAlchemy 2.0** es nuestro ORM (como Hibernate/JPA), pero mantendremos los **modelos de tabla** separados en `adapters/outbound/persistence/` para que `domain/` siga 100 % limpio de dependencias.
+- **Alembic** gestiona las migraciones de esquema SQL versionadas (exactamente como **Flyway** o **Liquibase** en Spring).
+
+### 6. Docker Compose para PostgreSQL en local
+Usaremos un archivo `docker-compose.yml` para levantar una base de datos PostgreSQL aislada con un solo comando (`docker compose up -d`), sin ensuciar tu macOS instalando Postgres a mano.
+

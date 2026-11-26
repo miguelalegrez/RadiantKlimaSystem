@@ -85,6 +85,6 @@ docs/
 4. **Tests en verde siempre:** ningún cambio se da por terminado sin `pytest` y `ruff` en verde.
 5. **ADRs:** en `docs/adr/NNNN-titulo.md`. Los redacta el desarrollador a partir de la plantilla y el asistente los revisa.
 6. **SDD (Specs primero):** cada módulo empieza con su spec en `docs/specs/`.
-7. **Cierre de sesión:** al terminar cada sesión, hacer 3-5 preguntas de repaso para que el desarrollador explique lo construido con sus propias palabras y generar un diario de aprendizaje en `docs/diario/sesion-NN.md` (explicado para perfil junior: lecciones aprendidas, comandos, sintaxis Python y equivalentes en Java).
+7. **Cierre de sesión:** al terminar cada sesión, hacer 3-5 preguntas de repaso para que el desarrollador explique lo construido con sus propias palabras y generar un diario de aprendizaje en `docs/diario/sesion-NN.md` (explicado detalladamente para perfil junior: lecciones aprendidas, comandos, sintaxis Python con equivalentes en Java y una sección de **avance de sintaxis y conceptos clave para la siguiente sesión**).
 8. **Seguridad:** nunca secretos en el código. Todo en `.env` (ignorado en `.gitignore`) documentado en `.env.example`. En el futuro, cualquier acción del agente que modifique stock real requerirá confirmación humana.
 9. **Sin suposiciones de negocio:** no inventar datos reales ni comportamiento de sistemas externos.
