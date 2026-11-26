@@ -1,0 +1,23 @@
+# Entornos virtuales y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Builds y empaquetado
+dist/
+build/
+*.egg-info/
+
+# Secretos y configuración local (NUNCA subir .env a Git)
+.env
+.env.*
+!.env.example
+
+# Sistema operativo y editores
+.DS_Store
+.vscode/
+.idea/
