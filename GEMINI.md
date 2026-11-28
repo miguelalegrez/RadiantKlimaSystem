@@ -91,5 +91,6 @@ docs/
    - Hacer 3-5 preguntas de repaso para que el desarrollador explique lo construido con sus propias palabras.
    - Generar un diario de aprendizaje en `docs/diario/sesion-NN.md` (explicado detalladamente para perfil junior: lecciones aprendidas, comandos, sintaxis Python con equivalentes en Java y una sección de **avance de sintaxis y conceptos clave para la siguiente sesión**).
    - Cuando una fase introduzca un bloque importante nuevo de Python, crear una guía temática completa en `docs/formacion-python/NN-tema.md` (agrupada por nivel/bloque relevante —no micro-archivos por cada concepto suelto— con explicaciones detalladas, paralelos con Java, trampas típicas y mini-ejercicios prácticos).
+   - **Sincronizar con Obsidian (MCP `obsidian` → vault `Mindset`):** actualizar automáticamente los índices (`00-Indices/MOC - *.md`), añadir/enriquecer las notas de conceptos (`10-Python/`, `20-Arquitectura-e-IA/`) y registrar el resumen de sesión en `30-Proyectos/RadiantKlimaSystem/` con frontmatter YAML y `[[wikilinks]]`.
 8. **Seguridad:** nunca secretos en el código. Todo en `.env` (ignorado en `.gitignore`) documentado en `.env.example`. En el futuro, cualquier acción del agente que modifique stock real requerirá confirmación humana.
 9. **Sin suposiciones de negocio:** no inventar datos reales ni comportamiento de sistemas externos.

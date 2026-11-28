@@ -10,9 +10,7 @@ Consulta la especificación completa antes de escribir código:
 
 from dataclasses import dataclass
 
-
-class ArticuloInvalidoError(ValueError):
-    """Se lanza cuando se intenta crear o usar un Articulo violando sus invariantes de dominio."""
+from almacen.domain.excepciones import ArticuloInvalidoError
 
 
 @dataclass
